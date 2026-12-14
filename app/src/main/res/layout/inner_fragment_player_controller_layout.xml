@@ -41,16 +41,17 @@
             app:layout_constraintStart_toEndOf="@id/player_media_extension"
             app:layout_constraintEnd_toEndOf="parent"/>
 
-        <Button
+        <ImageButton
             android:id="@+id/player_dlna"
-            style="?attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
+            android:layout_width="48dp"
             android:layout_height="48dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="8dp"
-            android:text="@string/ma_out"
-            android:textAllCaps="false"
-            android:textColor="?attr/colorOnPrimaryContainer"
+            android:layout_marginStart="8dp"
+            android:padding="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ma_out"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_cast_output"
+            app:tint="?attr/colorOnPrimaryContainer"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/player_media_extension"
             app:layout_constraintBottom_toBottomOf="@id/player_media_extension" />
