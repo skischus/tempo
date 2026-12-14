@@ -1,0 +1,5 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/tempo_navy"/>
+    <foreground android:drawable="@drawable/tempo_wave"/>
+    <monochrome android:drawable="@drawable/tempo_wave_mono"/>
+</adaptive-icon>
