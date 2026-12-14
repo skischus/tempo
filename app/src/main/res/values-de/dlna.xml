@@ -9,4 +9,5 @@
     <string name="dlna_stop">Stopp</string>
     <string name="dlna_pause">Pause</string>
     <string name="dlna_play">Fortsetzen</string>
+    <string name="dlna_output">DLNA-Gerät auswählen</string>
 </resources>
