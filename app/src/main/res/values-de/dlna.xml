@@ -1,0 +1,12 @@
+<resources>
+    <string name="dlna_wifi">Verbinde dich mit dem WLAN.</string>
+    <string name="dlna_scan">Suche nach Geräten…</string>
+    <string name="dlna_choose">Wähle ein Gerät, um diesen Titel von vorne abzuspielen. Schließen beendet die Wiedergabe.</string>
+    <string name="dlna_music">Wähle zuerst einen Musiktitel.</string>
+    <string name="dlna_connect">Verbindung wird hergestellt…</string>
+    <string name="dlna_empty">Keine kompatiblen Geräte im WLAN gefunden.</string>
+    <string name="dlna_error">Steuerung oder Stream fehlgeschlagen. Prüfe Gerät und Audioformat.</string>
+    <string name="dlna_stop">Stopp</string>
+    <string name="dlna_pause">Pause</string>
+    <string name="dlna_play">Fortsetzen</string>
+</resources>

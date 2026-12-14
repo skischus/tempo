@@ -1,0 +1,12 @@
+<resources>
+    <string name="dlna_wifi">Connect to Wi-Fi.</string>
+    <string name="dlna_scan">Searching for devices…</string>
+    <string name="dlna_choose">Select a device to play this track from the start. Closing this dialog stops playback.</string>
+    <string name="dlna_music">Select a music track first.</string>
+    <string name="dlna_connect">Connecting…</string>
+    <string name="dlna_empty">No compatible devices found on this Wi-Fi network.</string>
+    <string name="dlna_error">Command or stream failed. Check the device and audio format.</string>
+    <string name="dlna_stop">Stop</string>
+    <string name="dlna_pause">Pause</string>
+    <string name="dlna_play">Resume</string>
+</resources>
