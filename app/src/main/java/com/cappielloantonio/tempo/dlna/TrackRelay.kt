@@ -7,9 +7,13 @@ import java.net.*
 import java.util.UUID
 import java.util.concurrent.*
 
-/** A single opaque path, a single peer and a single upstream track per session. */
-internal class TrackRelay(local: InetAddress, private val peer: InetAddress,
-                          private val stream: String, private val failed: () -> Unit) : Closeable {
+/** A single opaque path and upstream track per session. DLNA is restricted to one peer. */
+internal class TrackRelay(local: InetAddress, private val allowed: (InetAddress) -> Boolean,
+                          private val stream: String, private val requested: () -> Unit,
+                          private val failed: () -> Unit) : Closeable {
+    constructor(local: InetAddress, peer: InetAddress, stream: String, failed: () -> Unit) :
+        this(local, { it == peer }, stream, {}, failed)
+    private val firstRequest = java.util.concurrent.atomic.AtomicBoolean(true)
     private val path = "/${UUID.randomUUID()}"
     private val server = ServerSocket(0, 4, local)
     val url = "http://${local.hostAddress}:${server.localPort}$path"
@@ -21,7 +25,7 @@ internal class TrackRelay(local: InetAddress, private val peer: InetAddress,
         workers.execute {
             while (!server.isClosed) {
                 val socket = try { server.accept() } catch (_: Exception) { break }
-                if (socket.inetAddress != peer || sockets.size >= 3) {
+                if (!allowed(socket.inetAddress) || sockets.size >= 3) {
                     socket.close()
                     continue
                 }
@@ -71,7 +75,10 @@ internal class TrackRelay(local: InetAddress, private val peer: InetAddress,
                 append("\r\n")
             }
             output.write(headers.toByteArray())
-            if (parts[0] == "GET") it.body.byteStream().copyTo(output)
+            if (parts[0] == "GET") {
+                if (firstRequest.compareAndSet(true, false)) requested()
+                it.body.byteStream().copyTo(output)
+            }
         }
     }
 

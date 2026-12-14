@@ -48,7 +48,7 @@
             android:layout_marginStart="8dp"
             android:padding="12dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/dlna_output"
+            android:contentDescription="@string/ha_output"
             android:scaleType="fitCenter"
             app:srcCompat="@drawable/ic_cast_output"
             app:tint="?attr/colorOnPrimaryContainer"

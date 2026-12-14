@@ -1,0 +1,20 @@
+<resources>
+    <string name="ha_output">Choose output</string>
+    <string name="ha_phone">This phone</string>
+    <string name="ha_address">Server URL with port</string>
+    <string name="ha_token">Long-lived access token</string>
+    <string name="ha_saved">Token saved · leave blank to reuse</string>
+    <string name="ha_hint">Use the Home Assistant server address, including http:// or https://. HTTP sends your token unencrypted. Use only on trusted Wi-Fi.</string>
+    <string name="ha_connect">Show players</string>
+    <string name="ha_forget">Forget server and token</string>
+    <string name="ha_missing">Enter the token for this server.</string>
+    <string name="ha_auth">Access denied. Check the Home Assistant token and user permissions.</string>
+    <string name="ha_error">Cannot connect. Check the server address, port and network.</string>
+    <string name="ha_empty">Connected. No available media players support play_media.</string>
+    <string name="ha_control">Command failed. Check player availability and permissions.</string>
+    <string name="ha_waiting">Waiting for the player to request audio…</string>
+    <string name="ha_timeout">No audio request yet. Check that the player or Home Assistant can reach this phone over Wi-Fi.</string>
+    <string name="ha_storage">Could not save credentials.</string>
+    <string name="ha_choose">Choose a player. Keep this dialog open and the screen on during playback.</string>
+    <string name="ha_stream">Stream failed. Check Navidrome and the audio format.</string>
+</resources>

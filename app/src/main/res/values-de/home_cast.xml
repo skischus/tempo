@@ -1,0 +1,20 @@
+<resources>
+    <string name="ha_output">Ausgabe wählen</string>
+    <string name="ha_phone">Dieses Smartphone</string>
+    <string name="ha_address">Serveradresse mit Port</string>
+    <string name="ha_token">Langlebiger Zugriffstoken</string>
+    <string name="ha_saved">Token gespeichert · für erneute Nutzung leer lassen</string>
+    <string name="ha_hint">Gib die Home-Assistant-Adresse mit http:// oder https:// ein. HTTP überträgt den Token unverschlüsselt. Nur in einem vertrauenswürdigen WLAN nutzen.</string>
+    <string name="ha_connect">Player anzeigen</string>
+    <string name="ha_forget">Server und Token löschen</string>
+    <string name="ha_missing">Gib den Token für diesen Server ein.</string>
+    <string name="ha_auth">Zugriff verweigert. Prüfe den Home-Assistant-Token und die Benutzerrechte.</string>
+    <string name="ha_error">Verbindung fehlgeschlagen. Prüfe Serveradresse, Port und Netzwerk.</string>
+    <string name="ha_empty">Verbunden. Kein verfügbarer Player unterstützt play_media.</string>
+    <string name="ha_control">Befehl fehlgeschlagen. Prüfe die Verfügbarkeit des Players und die Berechtigungen.</string>
+    <string name="ha_waiting">Warte auf den Audioabruf durch den Player…</string>
+    <string name="ha_timeout">Noch kein Audioabruf. Prüfe, ob der Player oder Home Assistant das Handy im WLAN erreichen kann.</string>
+    <string name="ha_storage">Zugangsdaten konnten nicht gespeichert werden.</string>
+    <string name="ha_choose">Wähle einen Player. Lass während der Wiedergabe den Dialog geöffnet und den Bildschirm an.</string>
+    <string name="ha_stream">Stream fehlgeschlagen. Prüfe Navidrome und das Audioformat.</string>
+</resources>

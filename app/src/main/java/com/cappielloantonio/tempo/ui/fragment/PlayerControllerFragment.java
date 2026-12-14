@@ -26,6 +26,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.dlna.DlnaDialog;
+import com.cappielloantonio.tempo.dlna.HomeCastDialog;
 import com.cappielloantonio.tempo.databinding.InnerFragmentPlayerControllerBinding;
 import com.cappielloantonio.tempo.service.MediaService;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
@@ -59,6 +60,8 @@ public class PlayerControllerFragment extends Fragment {
     private ConstraintLayout playerQuickActionView;
     private ImageButton playerOpenQueueButton;
     private DlnaDialog dlna;
+    private HomeCastDialog homeCast;
+    private android.app.AlertDialog outputPicker;
     private ImageButton playerTrackInfo;
 
     private MainActivity activity;
@@ -93,6 +96,14 @@ public class PlayerControllerFragment extends Fragment {
 
     @Override
     public void onStop() {
+        if (outputPicker != null) {
+            outputPicker.dismiss();
+            outputPicker = null;
+        }
+        if (homeCast != null) {
+            homeCast.dismiss();
+            homeCast = null;
+        }
         if (dlna != null) {
             dlna.dismiss();
             dlna = null;
@@ -156,15 +167,28 @@ public class PlayerControllerFragment extends Fragment {
 
     private void setMediaControllerListener(MediaBrowser mediaBrowser) {
         bind.getRoot().findViewById(R.id.player_dlna).setOnClickListener(v -> {
-            dlna = new DlnaDialog(requireActivity());
-            dlna.show(() -> {
+            java.util.function.Supplier<String> stream = () -> {
                 androidx.media3.common.MediaItem item = mediaBrowser.getCurrentMediaItem();
                 if (item == null || item.mediaMetadata.extras == null ||
                         !Constants.MEDIA_TYPE_MUSIC.equals(item.mediaMetadata.extras.getString("type"))) {
                     return null;
                 }
                 return MusicUtil.getStreamUri(item.mediaId).toString();
-            }, mediaBrowser::pause);
+            };
+            outputPicker = new android.app.AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.ha_output)
+                    .setItems(new String[]{getString(R.string.ha_phone), "Home Assistant", "DLNA"},
+                            (dialog, index) -> {
+                                if (index == 0) {
+                                    mediaBrowser.play();
+                                } else if (index == 1) {
+                                    homeCast = new HomeCastDialog(requireActivity());
+                                    homeCast.show(stream, mediaBrowser::pause);
+                                } else {
+                                    dlna = new DlnaDialog(requireActivity());
+                                    dlna.show(stream, mediaBrowser::pause);
+                                }
+                            }).show();
         });
         setMediaControllerUI(mediaBrowser);
         setMetadata(mediaBrowser.getMediaMetadata());
