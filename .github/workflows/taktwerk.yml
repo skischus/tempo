@@ -1,4 +1,4 @@
-name: Taktwerk APK
+name: AllPlay APK
 
 on:
   push:
@@ -25,14 +25,14 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build Taktwerk
+      - name: Build AllPlay
         run: |
           bash ./gradlew :app:assembleTempoDebug --stacktrace
-          cp app/build/outputs/apk/tempo/debug/*.apk Taktwerk.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Taktwerk.apk
+          cp app/build/outputs/apk/tempo/debug/*.apk AllPlay.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify AllPlay.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Taktwerk-Android
-          path: Taktwerk.apk
+          name: AllPlay-Android
+          path: AllPlay.apk
           if-no-files-found: error
           retention-days: 30
