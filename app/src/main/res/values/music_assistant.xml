@@ -1,0 +1,21 @@
+<resources>
+    <string name="ma_out">Output</string>
+    <string name="ma_url">Server URL including port</string>
+    <string name="ma_token">Access token</string>
+    <string name="ma_warn">HTTP sends the token unencrypted. Use only on a trusted network. The token stays in memory until the app process ends or you clear it.</string>
+    <string name="ma_connect">Connect</string>
+    <string name="ma_forget">Clear token</string>
+    <string name="ma_wait">Please wait…</string>
+    <string name="ma_failed">Check the address, server version and connection.</string>
+    <string name="ma_auth">Check token and permissions.</string>
+    <string name="ma_none">No OpenSubsonic source or available player found.</string>
+    <string name="ma_pick">Select the same Navidrome library as in Tempo, then the player.</string>
+    <string name="ma_track">Play current track</string>
+    <string name="ma_queue">Play from here to the end of the queue</string>
+    <string name="ma_done">Command accepted</string>
+    <string name="ma_close">Close</string>
+    <string name="ma_music">Select a queue of music tracks in Tempo.</string>
+    <string name="ma_toggle">Play / pause</string>
+    <string name="ma_prev">Previous</string>
+    <string name="ma_next">Next</string>
+</resources>

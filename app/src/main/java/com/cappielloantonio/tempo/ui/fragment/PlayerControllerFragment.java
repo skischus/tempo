@@ -59,6 +59,8 @@ public class PlayerControllerFragment extends Fragment {
     private ConstraintLayout playerQuickActionView;
     private ImageButton playerOpenQueueButton;
     private DlnaDialog dlna;
+    private com.cappielloantonio.tempo.dlna.MusicAssistantDialog assistantDialog;
+    private android.app.AlertDialog outputPicker;
     private ImageButton playerTrackInfo;
 
     private MainActivity activity;
@@ -93,6 +95,14 @@ public class PlayerControllerFragment extends Fragment {
 
     @Override
     public void onStop() {
+        if (outputPicker != null) {
+            outputPicker.dismiss();
+            outputPicker = null;
+        }
+        if (assistantDialog != null) {
+            assistantDialog.dismiss();
+            assistantDialog = null;
+        }
         if (dlna != null) {
             dlna.dismiss();
             dlna = null;
@@ -156,15 +166,34 @@ public class PlayerControllerFragment extends Fragment {
 
     private void setMediaControllerListener(MediaBrowser mediaBrowser) {
         bind.getRoot().findViewById(R.id.player_dlna).setOnClickListener(v -> {
-            dlna = new DlnaDialog(requireActivity());
-            dlna.show(() -> {
-                androidx.media3.common.MediaItem item = mediaBrowser.getCurrentMediaItem();
-                if (item == null || item.mediaMetadata.extras == null ||
-                        !Constants.MEDIA_TYPE_MUSIC.equals(item.mediaMetadata.extras.getString("type"))) {
-                    return null;
-                }
-                return MusicUtil.getStreamUri(item.mediaId).toString();
-            }, mediaBrowser::pause);
+            outputPicker = new android.app.AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.ma_out)
+                    .setItems(new String[]{"Music Assistant", "DLNA"}, (dialog, index) -> {
+                        if (index == 0) {
+                            assistantDialog = new com.cappielloantonio.tempo.dlna.MusicAssistantDialog(requireActivity());
+                            assistantDialog.show(() -> {
+                                java.util.List<String> ids = new java.util.ArrayList<>();
+                                for (int i = mediaBrowser.getCurrentMediaItemIndex();
+                                     i >= 0 && i < mediaBrowser.getMediaItemCount(); i++) {
+                                    androidx.media3.common.MediaItem item = mediaBrowser.getMediaItemAt(i);
+                                    boolean music = item.mediaMetadata.extras != null &&
+                                            Constants.MEDIA_TYPE_MUSIC.equals(item.mediaMetadata.extras.getString("type"));
+                                    ids.add(music ? item.mediaId : "");
+                                }
+                                return ids;
+                            }, mediaBrowser::pause);
+                            return;
+                        }
+                        dlna = new DlnaDialog(requireActivity());
+                        dlna.show(() -> {
+                            androidx.media3.common.MediaItem item = mediaBrowser.getCurrentMediaItem();
+                            if (item == null || item.mediaMetadata.extras == null ||
+                                    !Constants.MEDIA_TYPE_MUSIC.equals(item.mediaMetadata.extras.getString("type"))) {
+                                return null;
+                            }
+                            return MusicUtil.getStreamUri(item.mediaId).toString();
+                        }, mediaBrowser::pause);
+                    }).show();
         });
         setMediaControllerUI(mediaBrowser);
         setMetadata(mediaBrowser.getMediaMetadata());
