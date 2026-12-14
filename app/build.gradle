@@ -30,7 +30,7 @@ android {
     productFlavors {
         tempo {
             dimension = "default"
-            applicationId 'com.cappielloantonio.tempo'
+            applicationId 'de.skischus.taktwerk'
         }
 
         notquitemy {

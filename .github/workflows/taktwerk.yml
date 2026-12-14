@@ -1,0 +1,38 @@
+name: Taktwerk APK
+
+on:
+  push:
+    branches: [feature/dlna-streaming]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: taktwerk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Taktwerk
+        run: |
+          bash ./gradlew :app:assembleTempoDebug --stacktrace
+          cp app/build/outputs/apk/tempo/debug/*.apk Taktwerk.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Taktwerk.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Taktwerk-Android
+          path: Taktwerk.apk
+          if-no-files-found: error
+          retention-days: 30
