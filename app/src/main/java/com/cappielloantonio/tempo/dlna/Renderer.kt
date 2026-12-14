@@ -73,12 +73,12 @@ internal fun discover(link: LinkAddress, found: (Renderer) -> Unit) {
     val target = "urn:schemas-upnp-org:device:MediaRenderer:1"
     val query = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\n" +
         "MAN: \"ssdp:discover\"\r\nMX: 2\r\nST: $target\r\n\r\n").toByteArray()
-    val replies = linkedMapOf<InetAddress, String>()
+    val replies = linkedSetOf<Pair<InetAddress, String>>()
     DatagramSocket(0, link.address).use { socket ->
         socket.soTimeout = 350
         repeat(2) { socket.send(DatagramPacket(query, query.size, InetAddress.getByName("239.255.255.250"), 1900)) }
         val until = System.nanoTime() + 2600000000L
-        while (System.nanoTime() < until && replies.size < 12 && !Thread.currentThread().isInterrupted) {
+        while (System.nanoTime() < until && replies.size < 64 && !Thread.currentThread().isInterrupted) {
             val packet = DatagramPacket(ByteArray(8192), 8192)
             try { socket.receive(packet) } catch (_: SocketTimeoutException) { continue }
             val peer = packet.address
@@ -87,13 +87,19 @@ internal fun discover(link: LinkAddress, found: (Renderer) -> Unit) {
                 val diff = peer.address[bit/8].toInt() xor link.address.address[bit/8].toInt()
                 diff and (128 shr (bit%8)) != 0
             }) continue
-            val lines = String(packet.data, 0, packet.length).lineSequence()
-            val location = lines.firstOrNull { it.startsWith("location:", true) } ?: continue
-            replies[peer] = location.substringAfter(':').trim()
+            advertisement(peer, String(packet.data, 0, packet.length))?.let { replies.add(it) }
         }
     }
     for ((peer, location) in replies) {
         if (Thread.currentThread().isInterrupted) break
         runCatching { describe(location, peer) }.getOrNull()?.let(found)
     }
+}
+
+// Music Assistant advertises one description URL per player on the same host.
+internal fun advertisement(peer: InetAddress, response: String): Pair<InetAddress, String>? {
+    val header = response.lineSequence().firstOrNull { it.startsWith("location:", true) } ?: return null
+    val url = header.substringAfter(':').trim().toHttpUrlOrNull() ?: return null
+    if (url.host != peer.hostAddress) return null
+    return peer to url.toString()
 }
