@@ -17,7 +17,7 @@ private val client = OkHttpClient.Builder().proxy(Proxy.NO_PROXY)
     .followRedirects(false).callTimeout(4, TimeUnit.SECONDS).build()
 
 internal data class Renderer(val name: String, val address: InetAddress,
-                             val control: HttpUrl, val service: String) {
+                             val control: HttpUrl, val service: String, val model: String) {
     fun send(action: String, url: String = "") {
         val args = when (action) {
             "SetAVTransportURI" -> "<CurrentURI>${TextUtils.htmlEncode(url)}</CurrentURI><CurrentURIMetaData/>"
@@ -64,7 +64,9 @@ private fun describe(location: String, peer: InetAddress): Renderer? {
         val type = node.value("serviceType")
         if (!type.matches(Regex("urn:schemas-upnp-org:service:AVTransport:[0-9]+"))) continue
         val control = base.resolve(node.value("controlURL"))?.checked(peer) ?: continue
-        return Renderer(root.value("friendlyName").take(64), peer, control, type)
+        val model = listOf(root.value("manufacturer"), root.value("modelName"))
+            .filter { it.isNotBlank() }.distinct().joinToString(" ").take(100)
+        return Renderer(root.value("friendlyName").take(64), peer, control, type, model)
     }
     return null
 }

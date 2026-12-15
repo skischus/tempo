@@ -1,0 +1,20 @@
+<resources>
+    <string name="route_title">Playback devices</string>
+    <string name="route_here">Playback on this device</string>
+    <string name="route_on">Playing on %1$s</string>
+    <string name="route_connecting">Connecting to %1$s…</string>
+    <string name="route_phone">This device</string>
+    <string name="route_refresh">Refresh</string>
+    <string name="route_options">Settings</string>
+    <string name="route_rename">Device name</string>
+    <string name="route_remove">Forget device</string>
+    <string name="route_back">Back</string>
+    <string name="route_search">Searching…</string>
+    <string name="route_offline">Offline</string>
+    <string name="route_empty">No other devices found.</string>
+    <string name="route_stop_first">Stop remote playback first.</string>
+    <string name="route_now">Now playing</string>
+    <string name="route_queue">Queue</string>
+    <string name="route_info">Track information</string>
+    <string name="route_volume">Volume</string>
+</resources>

@@ -11,7 +11,6 @@ import android.widget.TextView;
 import android.widget.ToggleButton;
 
 import androidx.annotation.NonNull;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.MediaMetadata;
@@ -25,8 +24,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.cappielloantonio.tempo.R;
-import com.cappielloantonio.tempo.dlna.DlnaDialog;
-import com.cappielloantonio.tempo.dlna.HomeCastDialog;
+import com.cappielloantonio.tempo.dlna.PlaybackRoutes;
 import com.cappielloantonio.tempo.databinding.InnerFragmentPlayerControllerBinding;
 import com.cappielloantonio.tempo.service.MediaService;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
@@ -37,8 +35,6 @@ import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.util.MusicUtil;
 import com.cappielloantonio.tempo.util.Preferences;
 import com.cappielloantonio.tempo.viewmodel.PlayerBottomSheetViewModel;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.elevation.SurfaceColors;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
 
@@ -55,13 +51,8 @@ public class PlayerControllerFragment extends Fragment {
     private TextView playerArtistNameLabel;
     private Button playbackSpeedButton;
     private ToggleButton skipSilenceToggleButton;
-    private Chip playerMediaExtension;
-    private TextView playerMediaBitrate;
-    private ConstraintLayout playerQuickActionView;
     private ImageButton playerOpenQueueButton;
-    private DlnaDialog dlna;
-    private HomeCastDialog homeCast;
-    private android.app.AlertDialog outputPicker;
+    private PlaybackRoutes routes;
     private ImageButton playerTrackInfo;
 
     private MainActivity activity;
@@ -96,17 +87,9 @@ public class PlayerControllerFragment extends Fragment {
 
     @Override
     public void onStop() {
-        if (outputPicker != null) {
-            outputPicker.dismiss();
-            outputPicker = null;
-        }
-        if (homeCast != null) {
-            homeCast.dismiss();
-            homeCast = null;
-        }
-        if (dlna != null) {
-            dlna.dismiss();
-            dlna = null;
+        if (routes != null) {
+            routes.close();
+            routes = null;
         }
         releaseBrowser();
         super.onStop();
@@ -125,15 +108,12 @@ public class PlayerControllerFragment extends Fragment {
         playerArtistNameLabel = bind.getRoot().findViewById(R.id.player_artist_name_label);
         playbackSpeedButton = bind.getRoot().findViewById(R.id.player_playback_speed_button);
         skipSilenceToggleButton = bind.getRoot().findViewById(R.id.player_skip_silence_toggle_button);
-        playerMediaExtension = bind.getRoot().findViewById(R.id.player_media_extension);
-        playerMediaBitrate = bind.getRoot().findViewById(R.id.player_media_bitrate);
-        playerQuickActionView = bind.getRoot().findViewById(R.id.player_quick_action_view);
         playerOpenQueueButton = bind.getRoot().findViewById(R.id.player_open_queue_button);
         playerTrackInfo = bind.getRoot().findViewById(R.id.player_info_track);
     }
 
     private void initQuickActionView() {
-        playerQuickActionView.setBackgroundColor(SurfaceColors.getColorForElevation(requireContext(), 8));
+        bind.getRoot().findViewById(R.id.player_collapse).setOnClickListener(v -> activity.collapseBottomSheetDelayed());
 
         playerOpenQueueButton.setOnClickListener(view -> {
             PlayerBottomSheetFragment playerBottomSheetFragment = (PlayerBottomSheetFragment) requireActivity().getSupportFragmentManager().findFragmentByTag("PlayerBottomSheet");
@@ -156,6 +136,7 @@ public class PlayerControllerFragment extends Fragment {
             try {
                 MediaBrowser mediaBrowser = mediaBrowserListenableFuture.get();
 
+                if (bind == null || !isAdded()) return;
                 bind.nowPlayingMediaControllerView.setPlayer(mediaBrowser);
 
                 setMediaControllerListener(mediaBrowser);
@@ -166,35 +147,30 @@ public class PlayerControllerFragment extends Fragment {
     }
 
     private void setMediaControllerListener(MediaBrowser mediaBrowser) {
-        bind.getRoot().findViewById(R.id.player_dlna).setOnClickListener(v -> {
-            java.util.function.Supplier<String> stream = () -> {
-                androidx.media3.common.MediaItem item = mediaBrowser.getCurrentMediaItem();
-                if (item == null || item.mediaMetadata.extras == null ||
-                        !Constants.MEDIA_TYPE_MUSIC.equals(item.mediaMetadata.extras.getString("type"))) {
-                    return null;
-                }
-                return MusicUtil.getStreamUri(item.mediaId).toString();
-            };
-            outputPicker = new android.app.AlertDialog.Builder(requireActivity())
-                    .setTitle(R.string.ha_output)
-                    .setItems(new String[]{getString(R.string.ha_phone), "Home Assistant", "DLNA"},
-                            (dialog, index) -> {
-                                if (index == 0) {
-                                    mediaBrowser.play();
-                                } else if (index == 1) {
-                                    homeCast = new HomeCastDialog(requireActivity());
-                                    homeCast.show(stream, mediaBrowser::pause);
-                                } else {
-                                    dlna = new DlnaDialog(requireActivity());
-                                    dlna.show(stream, mediaBrowser::pause);
-                                }
-                            }).show();
-        });
+        if (bind == null) return;
+        routes = new PlaybackRoutes(requireActivity(), bind.getRoot(), () -> {
+            androidx.media3.common.MediaItem item = mediaBrowser.getCurrentMediaItem();
+            if (item == null || item.mediaMetadata.extras == null ||
+                    !Constants.MEDIA_TYPE_MUSIC.equals(item.mediaMetadata.extras.getString("type"))) {
+                return null;
+            }
+            return MusicUtil.getStreamUri(item.mediaId).toString();
+        }, mediaBrowser::pause, mediaBrowser::play, mediaBrowser::getDuration);
         setMediaControllerUI(mediaBrowser);
         setMetadata(mediaBrowser.getMediaMetadata());
         setMediaInfo(mediaBrowser.getMediaMetadata());
 
         mediaBrowser.addListener(new Player.Listener() {
+            @Override
+            public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
+                if (playWhenReady && routes != null) routes.onLocalPlayback();
+            }
+
+            @Override
+            public void onMediaItemTransition(androidx.media3.common.MediaItem item, int reason) {
+                if (routes != null && !mediaBrowser.getPlayWhenReady()) routes.onTrackChanged();
+            }
+
             @Override
             public void onMediaMetadataChanged(@NonNull MediaMetadata mediaMetadata) {
                 setMediaControllerUI(mediaBrowser);
@@ -216,28 +192,6 @@ public class PlayerControllerFragment extends Fragment {
     }
 
     private void setMediaInfo(MediaMetadata mediaMetadata) {
-        if (mediaMetadata.extras != null) {
-            String extension = mediaMetadata.extras.getString("suffix", "Unknown format");
-            String bitrate = mediaMetadata.extras.getInt("bitrate", 0) != 0 ? mediaMetadata.extras.getInt("bitrate", 0) + "kbps" : "Original";
-
-            playerMediaExtension.setText(extension);
-
-            if (bitrate.equals("Original")) {
-                playerMediaBitrate.setVisibility(View.GONE);
-            } else {
-                playerMediaBitrate.setVisibility(View.VISIBLE);
-                playerMediaBitrate.setText(bitrate);
-            }
-        }
-
-        boolean isTranscodingExtension = !MusicUtil.getTranscodingFormatPreference().equals("raw");
-        boolean isTranscodingBitrate = !MusicUtil.getBitratePreference().equals("0");
-
-        if (isTranscodingExtension || isTranscodingBitrate) {
-            playerMediaExtension.setText("Transcoding");
-            playerMediaBitrate.setText("requested");
-        }
-
         playerTrackInfo.setOnClickListener(view -> {
             TrackInfoDialog dialog = new TrackInfoDialog(mediaMetadata);
             dialog.show(activity.getSupportFragmentManager(), null);

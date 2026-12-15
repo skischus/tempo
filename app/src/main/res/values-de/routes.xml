@@ -1,0 +1,20 @@
+<resources>
+    <string name="route_title">Wiedergabegeräte</string>
+    <string name="route_here">Wiedergabe auf diesem Gerät</string>
+    <string name="route_on">Wiedergabe auf %1$s</string>
+    <string name="route_connecting">Verbinde mit %1$s…</string>
+    <string name="route_phone">Dieses Gerät</string>
+    <string name="route_refresh">Aktualisieren</string>
+    <string name="route_options">Einstellungen</string>
+    <string name="route_rename">Gerätename</string>
+    <string name="route_remove">Gerät entfernen</string>
+    <string name="route_back">Zurück</string>
+    <string name="route_search">Suche läuft…</string>
+    <string name="route_offline">Offline</string>
+    <string name="route_empty">Keine weiteren Geräte gefunden.</string>
+    <string name="route_stop_first">Beende zuerst die externe Wiedergabe.</string>
+    <string name="route_now">Jetzt läuft</string>
+    <string name="route_queue">Warteschlange</string>
+    <string name="route_info">Titelinformationen</string>
+    <string name="route_volume">Lautstärke</string>
+</resources>
