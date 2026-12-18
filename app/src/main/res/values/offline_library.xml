@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_library_downloads">Downloads</string>
+    <string name="offline_library_tracks">All tracks</string>
+    <string name="offline_library_playlists">Playlists</string>
+    <string name="offline_library_favorites">Favorites</string>
+    <string name="offline_library_albums">Albums</string>
+    <string name="offline_library_artists">Artists</string>
+    <string name="offline_library_search">Search</string>
+    <string name="offline_library_query">Search your downloads</string>
+    <string name="offline_library_empty">No matching downloads</string>
+    <string name="offline_library_no_lists">No playlists downloaded</string>
+    <string name="offline_library_retry">Offline · Tap to retry the connection</string>
+    <string name="offline_library_manual">Downloads only · Tap to connect</string>
+    <string name="offline_library_only">Use downloads only</string>
+    <string name="offline_library_only_summary">Keep the library offline even when the server is available.</string>
+</resources>

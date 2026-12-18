@@ -10,6 +10,8 @@ import com.cappielloantonio.tempo.App;
 
 public class NetworkUtil {
     public static boolean isOffline() {
+        if (ServerReachability.offline()) return true;
+        if (ServerReachability.online()) return false;
         ConnectivityManager connectivityManager = (ConnectivityManager) App.getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
 
         if (connectivityManager != null) {

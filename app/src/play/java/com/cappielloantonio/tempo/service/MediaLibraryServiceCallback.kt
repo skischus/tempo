@@ -133,13 +133,21 @@ open class MediaLibrarySessionCallback(
         )
     }
 
+    private val appContext = context.applicationContext
+    private var lastSearch: Pair<String, ListenableFuture<LibraryResult<ImmutableList<MediaItem>>>>? = null
+
     override fun onSearch(
         session: MediaLibraryService.MediaLibrarySession,
         browser: MediaSession.ControllerInfo,
         query: String,
         params: MediaLibraryService.LibraryParams?
     ): ListenableFuture<LibraryResult<Void>> {
-        session.notifySearchResultChanged(browser, query, 60, params)
+        val results = MediaBrowserTree.search(query)
+        lastSearch = query to results
+        results.addListener({
+            val count = runCatching { results.get().value?.size ?: 0 }.getOrDefault(0)
+            session.notifySearchResultChanged(browser, query, count, params)
+        }, androidx.core.content.ContextCompat.getMainExecutor(appContext))
         return Futures.immediateFuture(LibraryResult.ofVoid())
     }
 
@@ -151,7 +159,13 @@ open class MediaLibrarySessionCallback(
         pageSize: Int,
         params: MediaLibraryService.LibraryParams?
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-        return MediaBrowserTree.search(query)
+        val results = lastSearch?.takeIf { it.first == query }?.second ?: MediaBrowserTree.search(query)
+        return Futures.transform(results, { response ->
+            val rows = response?.value.orEmpty()
+            val first = (page.toLong() * pageSize).coerceIn(0L, rows.size.toLong()).toInt()
+            val end = minOf(rows.size.toLong(), first.toLong() + pageSize).toInt()
+            LibraryResult.ofItemList(ImmutableList.copyOf(rows.subList(first, end)), params)
+        }, { it.run() })
     }
 
     companion object {

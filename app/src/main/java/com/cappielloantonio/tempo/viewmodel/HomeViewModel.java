@@ -81,8 +81,6 @@ public class HomeViewModel extends AndroidViewModel {
         favoriteRepository = new FavoriteRepository();
         playlistRepository = new PlaylistRepository();
         sharingRepository = new SharingRepository();
-
-        setOfflineFavorite();
     }
 
     public LiveData<List<Child>> getDiscoverSongSample(LifecycleOwner owner) {

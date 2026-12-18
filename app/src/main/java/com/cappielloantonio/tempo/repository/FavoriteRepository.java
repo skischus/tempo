@@ -19,6 +19,13 @@ import retrofit2.Response;
 public class FavoriteRepository {
     private final FavoriteDao favoriteDao = AppDatabase.getInstance().favoriteDao();
 
+    private void updateDownload(String id, boolean starred) {
+        if (id == null) return;
+        AppDatabase db = AppDatabase.getInstance();
+        db.getTransactionExecutor().execute(() -> db.downloadDao().setStarred(id,
+                starred ? System.currentTimeMillis() : null));
+    }
+
     public void star(String id, String albumId, String artistId, StarCallback starCallback) {
         App.getSubsonicClientInstance(false)
                 .getMediaAnnotationClient()
@@ -26,7 +33,9 @@ public class FavoriteRepository {
                 .enqueue(new Callback<ApiResponse>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                        if (response.isSuccessful()) {
+                        if (response.isSuccessful() && response.body() != null
+                                && "ok".equals(response.body().getSubsonicResponse().getStatus())) {
+                            updateDownload(id, true);
                             starCallback.onSuccess();
                         } else {
                             starCallback.onError();
@@ -47,7 +56,9 @@ public class FavoriteRepository {
                 .enqueue(new Callback<ApiResponse>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                        if (response.isSuccessful()) {
+                        if (response.isSuccessful() && response.body() != null
+                                && "ok".equals(response.body().getSubsonicResponse().getStatus())) {
+                            updateDownload(id, false);
                             starCallback.onSuccess();
                         } else {
                             starCallback.onError();
@@ -97,6 +108,7 @@ public class FavoriteRepository {
     }
 
     public void starLater(String id, String albumId, String artistId, boolean toStar) {
+        updateDownload(id, toStar);
         InsertThreadSafe insert = new InsertThreadSafe(favoriteDao, new Favorite(System.currentTimeMillis(), id, albumId, artistId, toStar));
         Thread thread = new Thread(insert);
         thread.start();

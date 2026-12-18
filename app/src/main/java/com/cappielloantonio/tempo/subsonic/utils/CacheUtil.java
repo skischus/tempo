@@ -6,6 +6,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 
 import com.cappielloantonio.tempo.App;
+import com.cappielloantonio.tempo.util.ServerReachability;
 
 import okhttp3.Interceptor;
 import okhttp3.Request;
@@ -29,7 +30,10 @@ public class CacheUtil {
 
     public Interceptor offlineInterceptor = chain -> {
         Request request = chain.request();
-        if (!isConnected()) {
+        // Never answer the reachability probe with a cached success.
+        if (request.url().encodedPath().endsWith("/ping")) {
+            request = request.newBuilder().cacheControl(okhttp3.CacheControl.FORCE_NETWORK).build();
+        } else if (ServerReachability.offline() || (!ServerReachability.online() && !isConnected())) {
             request = request.newBuilder()
                     .header("Cache-Control", "public, only-if-cached, max-stale=" + maxStale)
                     .removeHeader("Pragma")

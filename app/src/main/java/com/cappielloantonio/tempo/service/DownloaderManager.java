@@ -19,10 +19,12 @@ import androidx.media3.exoplayer.offline.DownloadRequest;
 import androidx.media3.exoplayer.offline.DownloadService;
 
 import com.cappielloantonio.tempo.repository.DownloadRepository;
+import com.cappielloantonio.tempo.repository.OfflineRepository;
 import com.cappielloantonio.tempo.util.DownloadUtil;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.HashSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 
 @UnstableApi
@@ -33,13 +35,13 @@ public class DownloaderManager {
     private final DataSource.Factory dataSourceFactory;
     private final DownloadIndex downloadIndex;
 
-    private static HashMap<String, Download> downloads;
+    private static ConcurrentHashMap<String, Download> downloads;
 
     public DownloaderManager(Context context, DataSource.Factory dataSourceFactory, DownloadManager downloadManager) {
         this.context = context.getApplicationContext();
         this.dataSourceFactory = dataSourceFactory;
 
-        downloads = new HashMap<>();
+        downloads = new ConcurrentHashMap<>();
         downloadIndex = downloadManager.getDownloadIndex();
 
         loadDownloads();
@@ -74,6 +76,8 @@ public class DownloaderManager {
     }
 
     public void download(MediaItem mediaItem, com.cappielloantonio.tempo.model.Download download) {
+        Download existing = downloads.get(mediaItem.mediaId);
+        if (existing != null && existing.state == Download.STATE_COMPLETED) return;
         download.setDownloadUri(mediaItem.requestMetadata.mediaUri.toString());
 
         insertDatabase(download);
@@ -83,8 +87,17 @@ public class DownloaderManager {
     }
 
     public void download(List<MediaItem> mediaItems, List<com.cappielloantonio.tempo.model.Download> downloads) {
+        OfflineRepository.savePlaylist(downloads);
+        // Keep playlist membership in the account-scoped index for all new requests.
+        for (com.cappielloantonio.tempo.model.Download track : downloads) {
+            track.setPlaylistId(null);
+            track.setPlaylistName(null);
+        }
+        HashSet<String> requested = new HashSet<>();
         for (int counter = 0; counter < mediaItems.size(); counter++) {
-            download(mediaItems.get(counter), downloads.get(counter));
+            if (requested.add(mediaItems.get(counter).mediaId)) {
+                download(mediaItems.get(counter), downloads.get(counter));
+            }
         }
     }
 
@@ -102,6 +115,7 @@ public class DownloaderManager {
 
     public void removeAll() {
         DownloadService.sendRemoveAllDownloads(context, DownloaderService.class, false);
+        downloads.clear();
         deleteAllDatabase();
         DownloadUtil.eraseDownloadFolder(context);
     }

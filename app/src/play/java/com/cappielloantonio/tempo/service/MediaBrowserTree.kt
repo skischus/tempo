@@ -1,6 +1,9 @@
 package com.cappielloantonio.tempo.service
 
 import android.net.Uri
+import com.cappielloantonio.tempo.App
+import com.cappielloantonio.tempo.R
+import com.cappielloantonio.tempo.util.ServerReachability
 import androidx.lifecycle.LifecycleOwner
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaItem.SubtitleConfiguration
@@ -158,6 +161,16 @@ object MediaBrowserTree {
                 )
             )
 
+        treeNodes[CarPlaylists.DOWNLOADS] = MediaItemNode(
+            buildMediaItem(
+                title = App.getContext().getString(R.string.offline_library_downloads),
+                mediaId = CarPlaylists.DOWNLOADS,
+                isPlayable = false,
+                isBrowsable = true,
+                mediaType = MediaMetadata.MEDIA_TYPE_FOLDER_MIXED
+            )
+        )
+        treeNodes[ROOT_ID]!!.addChild(CarPlaylists.DOWNLOADS)
         treeNodes[ROOT_ID]!!.addChild(HOME_ID)
         treeNodes[ROOT_ID]!!.addChild(LIBRARY_ID)
         treeNodes[ROOT_ID]!!.addChild(OTHER_ID)
@@ -335,7 +348,15 @@ object MediaBrowserTree {
     fun getChildren(
         id: String
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-        if (id.startsWith(PLAYLIST_ID)) return CarPlaylists.children(id)
+        ServerReachability.check()
+        if (id == CarPlaylists.DOWNLOADS || id.startsWith(PLAYLIST_ID)) return CarPlaylists.children(id)
+        if (id != ROOT_ID && ServerReachability.offline()) {
+            return CarPlaylists.children(if (id == STARRED_TRACKS_ID) CarPlaylists.FAVORITES else CarPlaylists.DOWNLOADS)
+        }
+        return CarPlaylists.bounded(onlineChildren(id))
+    }
+
+    private fun onlineChildren(id: String): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
         return when (id) {
             ROOT_ID -> treeNodes[ROOT_ID]?.getChildren()!!
             HOME_ID -> treeNodes[HOME_ID]?.getChildren()!!
@@ -481,10 +502,7 @@ object MediaBrowserTree {
     }
 
     fun search(query: String): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-        return automotiveRepository.search(
-            query,
-            ALBUM_ID,
-            ARTIST_ID
-        )
+        if (!ServerReachability.online()) return CarPlaylists.search(query)
+        return CarPlaylists.bounded(automotiveRepository.search(query, ALBUM_ID, ARTIST_ID), query)
     }
 }

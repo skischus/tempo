@@ -220,6 +220,14 @@ public class MappingUtil {
     }
 
     private static Uri getUri(Child media) {
+        if (media instanceof Download) {
+            Download download = (Download) media;
+            Uri file = DownloadFolder.localUri(download.getId());
+            if (file != null) return file;
+            if (download.getDownloadUri() != null && !download.getDownloadUri().isEmpty()) {
+                return Uri.parse(download.getDownloadUri());
+            }
+        }
         return DownloadUtil.getDownloadTracker(App.getContext()).isDownloaded(media.getId())
                 ? getDownloadUri(media.getId())
                 : MusicUtil.getStreamUri(media.getId());
@@ -235,6 +243,6 @@ public class MappingUtil {
         Uri stored = DownloadFolder.localUri(id);
         if (stored != null) return stored;
         Download download = new DownloadRepository().getDownload(id);
-        return download != null && !download.getDownloadUri().isEmpty() ? Uri.parse(download.getDownloadUri()) : MusicUtil.getDownloadUri(id);
+        return download != null && download.getDownloadUri() != null && !download.getDownloadUri().isEmpty() ? Uri.parse(download.getDownloadUri()) : MusicUtil.getDownloadUri(id);
     }
 }

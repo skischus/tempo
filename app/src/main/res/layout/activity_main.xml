@@ -47,6 +47,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="@string/activity_info_offline_mode"
-        android:textSize="6sp"
+        android:paddingVertical="8dp"
+        android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>

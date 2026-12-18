@@ -29,7 +29,9 @@ import com.cappielloantonio.tempo.service.MediaManager;
 import com.cappielloantonio.tempo.ui.activity.base.BaseActivity;
 import com.cappielloantonio.tempo.ui.dialog.ConnectionAlertDialog;
 import com.cappielloantonio.tempo.ui.dialog.GithubTempoUpdateDialog;
-import com.cappielloantonio.tempo.ui.dialog.ServerUnreachableDialog;
+import com.cappielloantonio.tempo.util.ServerReachability;
+import com.cappielloantonio.tempo.viewmodel.HomeViewModel;
+import android.content.SharedPreferences;
 import com.cappielloantonio.tempo.ui.fragment.PlayerBottomSheetFragment;
 import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.util.Preferences;
@@ -56,6 +58,20 @@ public class MainActivity extends BaseActivity {
     private BottomSheetBehavior bottomSheetBehavior;
 
     ConnectivityStatusBroadcastReceiver connectivityStatusBroadcastReceiver;
+    private final Handler connectionHandler = new Handler(android.os.Looper.getMainLooper());
+    private final Runnable connectionCheck = new Runnable() {
+        @Override public void run() {
+            ServerReachability.check();
+            connectionHandler.postDelayed(this, 30000);
+        }
+    };
+    private final SharedPreferences.OnSharedPreferenceChangeListener modeListener = (prefs, key) -> {
+        if (ServerReachability.ONLY_DOWNLOADS.equals(key)) {
+            ServerReachability.check(true);
+            if (bind != null) bind.offlineModeTextView.setText(ServerReachability.manual()
+                    ? R.string.offline_library_manual : R.string.offline_library_retry);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,10 +86,19 @@ public class MainActivity extends BaseActivity {
 
         mainViewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
-        connectivityStatusBroadcastReceiver = new ConnectivityStatusBroadcastReceiver(this);
+        connectivityStatusBroadcastReceiver = new ConnectivityStatusBroadcastReceiver();
         connectivityStatusReceiverManager(true);
 
         init();
+        App.getInstance().getPreferences().registerOnSharedPreferenceChangeListener(modeListener);
+        ServerReachability.status().observe(this, this::onServerStatus);
+        bind.offlineModeTextView.setOnClickListener(v -> {
+            if (ServerReachability.manual()) {
+                App.getInstance().getPreferences().edit().putBoolean(ServerReachability.ONLY_DOWNLOADS, false).apply();
+            } else {
+                ServerReachability.check(true);
+            }
+        });
         checkConnectionType();
         getOpenSubsonicExtensions();
         checkTempoUpdate();
@@ -88,12 +113,20 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        pingServer();
+        ServerReachability.check(true);
+        connectionHandler.postDelayed(connectionCheck, 30000);
+    }
+
+    @Override
+    protected void onPause() {
+        connectionHandler.removeCallbacks(connectionCheck);
+        super.onPause();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        App.getInstance().getPreferences().unregisterOnSharedPreferenceChangeListener(modeListener);
         connectivityStatusReceiverManager(false);
         bind = null;
     }
@@ -292,6 +325,7 @@ public class MainActivity extends BaseActivity {
     public void goFromLogin() {
         setBottomSheetInPeek(mainViewModel.isQueueLoaded());
         goToHome();
+        ServerReachability.check();
     }
 
     public void quit() {
@@ -302,6 +336,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void resetUserSession() {
+        ServerReachability.reset();
         Preferences.setServerId(null);
         Preferences.setSalt(null);
         Preferences.setToken(null);
@@ -340,37 +375,19 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    private void pingServer() {
-        if (Preferences.getToken() == null) return;
-
-        if (Preferences.isInUseServerAddressLocal()) {
-            mainViewModel.ping().observe(this, subsonicResponse -> {
-                if (subsonicResponse == null) {
-                    Preferences.setServerSwitchableTimer();
-                    Preferences.switchInUseServerAddress();
-                    App.refreshSubsonicClient();
-                    pingServer();
-                } else {
-                    Preferences.setOpenSubsonic(subsonicResponse.getOpenSubsonic() != null && subsonicResponse.getOpenSubsonic());
-                }
-            });
-        } else {
-            if (Preferences.isServerSwitchable()) {
-                Preferences.setServerSwitchableTimer();
-                Preferences.switchInUseServerAddress();
-                App.refreshSubsonicClient();
-                pingServer();
-            } else {
-                mainViewModel.ping().observe(this, subsonicResponse -> {
-                    if (subsonicResponse == null) {
-                        if (Preferences.showServerUnreachableDialog()) {
-                            ServerUnreachableDialog dialog = new ServerUnreachableDialog();
-                            dialog.show(getSupportFragmentManager(), null);
-                        }
-                    } else {
-                        Preferences.setOpenSubsonic(subsonicResponse.getOpenSubsonic() != null && subsonicResponse.getOpenSubsonic());
-                    }
-                });
+    private void onServerStatus(Boolean available) {
+        boolean offline = Boolean.FALSE.equals(available);
+        bind.offlineModeTextView.setVisibility(offline ? View.VISIBLE : View.GONE);
+        bind.offlineModeTextView.setText(ServerReachability.manual()
+                ? R.string.offline_library_manual : R.string.offline_library_retry);
+        if (Boolean.TRUE.equals(available)) {
+            new ViewModelProvider(this).get(HomeViewModel.class).setOfflineFavorite();
+        }
+        if (offline && navController.getCurrentDestination() != null
+                && bottomSheetBehavior.getState() != BottomSheetBehavior.STATE_EXPANDED) {
+            int destination = navController.getCurrentDestination().getId();
+            if (destination == R.id.homeFragment || destination == R.id.libraryFragment) {
+                bottomNavigationView.setSelectedItemId(R.id.downloadFragment);
             }
         }
     }
