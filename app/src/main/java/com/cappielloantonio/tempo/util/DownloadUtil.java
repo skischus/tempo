@@ -150,13 +150,17 @@ public final class DownloadUtil {
 
     private static synchronized void ensureDownloadManagerInitialized(Context context) {
         if (downloadManager == null) {
-            downloadManager = new DownloadManager(
-                    context,
-                    getDatabaseProvider(context),
-                    getDownloadCache(context),
-                    getHttpDataSourceFactory(),
-                    Executors.newFixedThreadPool(6)
-            );
+            androidx.media3.exoplayer.offline.DefaultDownloaderFactory regular =
+                    new androidx.media3.exoplayer.offline.DefaultDownloaderFactory(
+                            new CacheDataSource.Factory().setCache(getDownloadCache(context))
+                                    .setUpstreamDataSourceFactory(getHttpDataSourceFactory()),
+                            Executors.newFixedThreadPool(6));
+            downloadManager = new DownloadManager(context,
+                    new androidx.media3.exoplayer.offline.DefaultDownloadIndex(getDatabaseProvider(context)),
+                    request -> {
+                        androidx.media3.exoplayer.offline.Downloader folder = DownloadFolder.create(request);
+                        return folder != null ? folder : regular.createDownloader(request);
+                    });
 
             downloaderManager = new DownloaderManager(context, getHttpDataSourceFactory(), downloadManager);
         }

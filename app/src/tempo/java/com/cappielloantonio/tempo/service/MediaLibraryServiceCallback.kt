@@ -125,6 +125,7 @@ open class MediaLibrarySessionCallback(
         controller: MediaSession.ControllerInfo,
         mediaItems: List<MediaItem>
     ): ListenableFuture<List<MediaItem>> {
+        CarPlaylists.playback(mediaItems)?.let { return it }
         return super.onAddMediaItems(
             mediaSession,
             controller,

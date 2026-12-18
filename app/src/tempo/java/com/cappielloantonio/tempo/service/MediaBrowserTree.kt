@@ -335,6 +335,7 @@ object MediaBrowserTree {
     fun getChildren(
         id: String
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+        if (id.startsWith(PLAYLIST_ID)) return CarPlaylists.children(id)
         return when (id) {
             ROOT_ID -> treeNodes[ROOT_ID]?.getChildren()!!
             HOME_ID -> treeNodes[HOME_ID]?.getChildren()!!
@@ -351,7 +352,6 @@ object MediaBrowserTree {
             STARRED_ARTISTS_ID -> automotiveRepository.getStarredArtists(id)
             RANDOM_ID -> automotiveRepository.getRandomSongs(100)
             FOLDER_ID -> automotiveRepository.getMusicFolders(id)
-            PLAYLIST_ID -> automotiveRepository.getPlaylists(id)
             PODCAST_ID -> automotiveRepository.getNewestPodcastEpisodes(100)
             RADIO_ID -> automotiveRepository.internetRadioStations
 
@@ -433,13 +433,6 @@ object MediaBrowserTree {
                     )
                 }
 
-                if (id.startsWith(PLAYLIST_ID)) {
-                    return automotiveRepository.getPlaylistSongs(
-                        id.removePrefix(
-                            PLAYLIST_ID
-                        )
-                    )
-                }
 
                 if (id.startsWith(ALBUM_ID)) {
                     return automotiveRepository.getAlbumTracks(

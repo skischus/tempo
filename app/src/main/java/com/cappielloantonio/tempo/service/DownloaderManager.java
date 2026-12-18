@@ -46,13 +46,17 @@ public class DownloaderManager {
     }
 
     private DownloadRequest buildDownloadRequest(MediaItem mediaItem) {
+        return buildDownloadRequest(mediaItem, Util.getUtf8Bytes(checkNotNull(mediaItem.mediaId)));
+    }
+
+    private DownloadRequest buildDownloadRequest(MediaItem mediaItem, byte[] requestData) {
         return DownloadHelper
                 .forMediaItem(
                         context,
                         mediaItem,
                         DownloadUtil.buildRenderersFactory(context, false),
                         dataSourceFactory)
-                .getDownloadRequest(Util.getUtf8Bytes(checkNotNull(mediaItem.mediaId)))
+                .getDownloadRequest(requestData)
                 .copyWithId(mediaItem.mediaId);
     }
 
@@ -72,8 +76,10 @@ public class DownloaderManager {
     public void download(MediaItem mediaItem, com.cappielloantonio.tempo.model.Download download) {
         download.setDownloadUri(mediaItem.requestMetadata.mediaUri.toString());
 
-        DownloadService.sendAddDownload(context, DownloaderService.class, buildDownloadRequest(mediaItem), false);
         insertDatabase(download);
+        byte[] destination = com.cappielloantonio.tempo.util.DownloadFolder.data(download);
+        DownloadService.sendAddDownload(context, DownloaderService.class,
+                buildDownloadRequest(mediaItem, destination), false);
     }
 
     public void download(List<MediaItem> mediaItems, List<com.cappielloantonio.tempo.model.Download> downloads) {

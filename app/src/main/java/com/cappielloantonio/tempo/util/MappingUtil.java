@@ -33,7 +33,10 @@ public class MappingUtil {
     }
 
     public static MediaItem mapMediaItem(Child media) {
-        Uri uri = getUri(media);
+        return mapMediaItemAt(media, getUri(media));
+    }
+
+    public static MediaItem mapMediaItemAt(Child media, Uri uri) {
         Uri artworkUri = Uri.parse(CustomGlideRequest.createUrl(media.getCoverArtId(), Preferences.getImageSize()));
 
         Bundle bundle = new Bundle();
@@ -229,6 +232,8 @@ public class MappingUtil {
     }
 
     private static Uri getDownloadUri(String id) {
+        Uri stored = DownloadFolder.localUri(id);
+        if (stored != null) return stored;
         Download download = new DownloadRepository().getDownload(id);
         return download != null && !download.getDownloadUri().isEmpty() ? Uri.parse(download.getDownloadUri()) : MusicUtil.getDownloadUri(id);
     }

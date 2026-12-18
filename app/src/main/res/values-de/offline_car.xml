@@ -1,0 +1,9 @@
+<resources>
+    <string name="allplay_folder">Downloadordner</string>
+    <string name="allplay_folder_error">Der Ordner ist nicht verfügbar. Wähle einen beschreibbaren Ordner.</string>
+    <string name="allplay_default">App-Speicher</string>
+    <string name="allplay_choose">Ordner wählen</string>
+    <string name="allplay_folder_help">Neue Downloads werden hier als Audiodateien gespeichert. Vorhandene Downloads bleiben an ihrem bisherigen Ort. Dateien im gewählten Ordner bleiben beim Entfernen aus AllPlay erhalten. Lösche sie bei Bedarf über den Dateimanager.</string>
+    <string name="car_playlist_retry">Laden fehlgeschlagen · Erneut versuchen</string>
+    <string name="car_online">Navidrome · Online</string>
+    <string name="car_all_downloads">Alle Downloads</string></resources>

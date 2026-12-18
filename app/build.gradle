@@ -11,7 +11,7 @@ android {
         targetSdk 35
 
         versionCode = (project.findProperty('allPlayVersionCode') ?: '29').toInteger()
-        versionName '3.9.3'
+        versionName '3.9.4'
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 

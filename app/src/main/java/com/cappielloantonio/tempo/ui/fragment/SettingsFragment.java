@@ -1,6 +1,7 @@
 package com.cappielloantonio.tempo.ui.fragment;
 
 import android.content.Intent;
+import com.cappielloantonio.tempo.util.DownloadFolder;
 import android.media.audiofx.AudioEffect;
 import android.os.Bundle;
 import android.os.Handler;
@@ -48,6 +49,25 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     private SettingViewModel settingViewModel;
 
     private ActivityResultLauncher<Intent> someActivityResultLauncher;
+
+    private final ActivityResultLauncher<android.net.Uri> chooseFolder =
+            registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), tree -> {
+                if (tree == null) return;
+                try {
+                    DownloadFolder.select(tree);
+                    updateFolderSummary();
+                } catch (RuntimeException error) {
+                    android.widget.Toast.makeText(requireContext(), R.string.allplay_folder_error,
+                            android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+
+    private void updateFolderSummary() {
+        Preference folder = findPreference("allplay_folder");
+        android.net.Uri current = DownloadFolder.current();
+        folder.setSummary(current == null ? getString(R.string.allplay_default) :
+                android.provider.DocumentsContract.getTreeDocumentId(current));
+    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -110,6 +130,19 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.global_preferences, rootKey);
+        updateFolderSummary();
+        findPreference("allplay_folder").setOnPreferenceClickListener(pref -> {
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.allplay_folder)
+                    .setMessage(R.string.allplay_folder_help)
+                    .setPositiveButton(R.string.allplay_choose, (d, which) -> chooseFolder.launch(DownloadFolder.current()))
+                    .setNeutralButton(R.string.allplay_default, (d, which) -> {
+                        DownloadFolder.select(null);
+                        updateFolderSummary();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null).show();
+            return true;
+        });
         ListPreference themePreference = findPreference(Preferences.THEME);
         if (themePreference != null) {
             themePreference.setOnPreferenceChangeListener(

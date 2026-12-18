@@ -148,6 +148,10 @@
             app:title="@string/settings_streaming_cache_storage_title" />
 
         <Preference
+            android:key="allplay_folder"
+            app:title="@string/allplay_folder" />
+
+        <Preference
             android:key="download_storage"
             app:title="@string/settings_download_storage_title" />
 
