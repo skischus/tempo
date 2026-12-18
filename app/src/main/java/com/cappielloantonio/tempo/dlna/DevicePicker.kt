@@ -274,6 +274,22 @@ internal class DevicePicker(private val host: Activity, private val active: Outp
             setPadding(dp(20), 0, dp(20), 0)
             addView(url)
             addView(secret)
+            addView(Button(context).apply {
+                setText(R.string.route_paste_token)
+                setAllCaps(false)
+                setOnClickListener {
+                    val clipboard = host.getSystemService(android.content.ClipboardManager::class.java)
+                    val clip = clipboard?.primaryClip
+                    val text = if (clip != null && clip.itemCount > 0) {
+                        clip.getItemAt(0).text?.toString()?.trim().orEmpty()
+                    } else ""
+                    if (text.isNotEmpty() && text.none { it.isWhitespace() }) {
+                        secret.setText(text)
+                        secret.setSelection(text.length)
+                        hint.setText(R.string.ha_hint)
+                    } else hint.setText(R.string.ha_missing)
+                }
+            })
             addView(hint)
         }
         val settings = AlertDialog.Builder(context).setTitle("Home Assistant")

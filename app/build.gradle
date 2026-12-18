@@ -10,8 +10,8 @@ android {
         minSdkVersion 24
         targetSdk 35
 
-        versionCode 28
-        versionName '3.9.2'
+        versionCode (findProperty('allPlayVersionCode') ?: '29').toInteger()
+        versionName '3.9.3'
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 
@@ -30,7 +30,7 @@ android {
     productFlavors {
         tempo {
             dimension = "default"
-            applicationId 'de.skischus.taktwerk'
+            applicationId 'de.skischus.allplay'
         }
 
         notquitemy {
@@ -45,6 +45,12 @@ android {
     }
 
     buildTypes {
+        // Keep the tested non-minified variant, without a disposable debug identity.
+        standalone {
+            debuggable false
+            signingConfig null
+            matchingFallbacks = ['release']
+        }
         release {
             shrinkResources true
             minifyEnabled true

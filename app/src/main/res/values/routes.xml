@@ -17,4 +17,5 @@
     <string name="route_queue">Queue</string>
     <string name="route_info">Track information</string>
     <string name="route_volume">Volume</string>
+    <string name="route_paste_token">Paste token</string>
 </resources>

@@ -27,12 +27,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build AllPlay
         run: |
-          bash ./gradlew :app:assembleTempoDebug --stacktrace
-          cp app/build/outputs/apk/tempo/debug/*.apk AllPlay.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify AllPlay.apk
+          bash ./gradlew :app:assembleTempoStandalone -PallPlayVersionCode=$((1000 + GITHUB_RUN_NUMBER)) --stacktrace
+          cp app/build/outputs/apk/tempo/standalone/*.apk AllPlay-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging AllPlay-unsigned.apk > manifest.txt
+          grep -F "package: name='de.skischus.allplay'" manifest.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: AllPlay-Android
-          path: AllPlay.apk
+          name: AllPlay-for-local-signing
+          path: AllPlay-unsigned.apk
           if-no-files-found: error
           retention-days: 30

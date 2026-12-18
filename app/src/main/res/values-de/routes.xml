@@ -17,4 +17,5 @@
     <string name="route_queue">Warteschlange</string>
     <string name="route_info">Titelinformationen</string>
     <string name="route_volume">Lautstärke</string>
+    <string name="route_paste_token">Token einfügen</string>
 </resources>
