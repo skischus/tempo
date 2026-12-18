@@ -10,7 +10,7 @@ android {
         minSdkVersion 24
         targetSdk 35
 
-        versionCode (findProperty('allPlayVersionCode') ?: '29').toInteger()
+        versionCode = (project.findProperty('allPlayVersionCode') ?: '29').toInteger()
         versionName '3.9.3'
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
@@ -48,7 +48,6 @@ android {
         // Keep the tested non-minified variant, without a disposable debug identity.
         standalone {
             debuggable false
-            signingConfig null
             matchingFallbacks = ['release']
         }
         release {
